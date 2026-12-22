@@ -8,14 +8,15 @@ local function check(name, ok, detail)
   if not ok then failed = failed + 1 end
 end
 
-local H = function(text) return "H(" .. text .. ")" end -- the fake data card hash
+local crypto = dofile("tests/sha256.lua")
+local LONG = ("long key "):rep(10) -- longer than one hash block
 local TIME = 1000 -- os.time() in the fake game
 
 -- The signature that lib/msg.lua makes and checks, for packet fields name, id, kind, values...
 local function sig(key, ...)
   local t = table.pack(...)
   for i = 1, t.n do t[i] = type(t[i]) == "number" and ("%.17g"):format(t[i]) or tostring(t[i]) end
-  return H(key .. "\0" .. table.concat(t, "\0"))
+  return crypto.hmac(key, table.concat(t, "\0"))
 end
 
 -- Runs the EEPROM image of machine until virtual time stop. devices: address -> proxy (with type).
@@ -62,7 +63,7 @@ local function run(machine, stop, signals, devices)
   return sent, off
 end
 
-local data = { type = "data", sha256 = H }
+local data = { type = "data", sha256 = crypto.sha256 }
 local red = { type = "redstone", getInput = function() return 7 end }
 local sensor = { mode = "mcu", services = { "sensor" }, etc = { msg = { name = "s1", key = "k" },
   sensor = { every = 5, values = { level = { "redstone", "getInput", 1 } } } } }
@@ -82,13 +83,13 @@ check("a failing task restarts after 1, 2, 4 s and reports each error", table.co
 
 local set = {}
 local rs = { type = "redstone", setOutput = function(side, level) set[#set + 1] = side .. ":" .. level end }
-local switch = { mode = "mcu", services = { "switch" }, etc = { msg = { name = "door", key = "k" } } }
+local switch = { mode = "mcu", services = { "switch" }, etc = { msg = { name = "door", key = LONG } } }
 local id = TIME * 1000 + 1
 run(switch, 10, {
   { 1, "modem_message", "m1", "far", 4710, 3, "hub", id, "rs", "door", 1, 15 }, -- no signature: ignored
-  { 2, "modem_message", "m1", "far", 4710, 3, "hub", id + 1, "rs", "door", 1, 15, sig("k", "hub", id + 1, "rs", "door", 1, 15) },
-  { 3, "modem_message", "m1", "far", 4710, 3, "hub", id + 1, "rs", "door", 1, 15, sig("k", "hub", id + 1, "rs", "door", 1, 15) },
-  { 4, "modem_message", "m1", "far", 4710, 3, "hub", id + 2, "rs", "lamp", 2, 15, sig("k", "hub", id + 2, "rs", "lamp", 2, 15) },
+  { 2, "modem_message", "m1", "far", 4710, 3, "hub", id + 1, "rs", "door", 1, 15, sig(LONG, "hub", id + 1, "rs", "door", 1, 15) },
+  { 3, "modem_message", "m1", "far", 4710, 3, "hub", id + 1, "rs", "door", 1, 15, sig(LONG, "hub", id + 1, "rs", "door", 1, 15) },
+  { 4, "modem_message", "m1", "far", 4710, 3, "hub", id + 2, "rs", "lamp", 2, 15, sig(LONG, "hub", id + 2, "rs", "lamp", 2, 15) },
 }, { d1 = data, r1 = rs })
 check("switch obeys signed packets for its name once", table.concat(set, " ") == "1:15", table.concat(set, " "))
 
@@ -101,7 +102,7 @@ run(switch, 10, {
 check("switch without a key obeys the linked card only", table.concat(set, " ") == "3:9", table.concat(set, " "))
 
 local img = build.eeprom(sensor)
-check("mcu image is small", #img < 1500, #img)
+check("mcu image is small", #img < 1800, #img)
 local ok, err = pcall(build.eeprom, { mode = "mcu", services = { "sensor", "switch" } })
 check("mcu image takes one task", not ok and tostring(err):find("one task"), err)
 ok, err = pcall(build.eeprom, { mode = "mcu", services = { "sensor" }, etc = { sensor = { pad = ("x"):rep(4000) } } })

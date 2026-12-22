@@ -42,7 +42,8 @@ all your machines the same key and a data card:
 etc = { msg = { key = "a long secret of your own" } }
 ```
 
-Each packet then has a SHA-256 signature of the key and its fields. A machine with a key drops
+Each packet then has an HMAC-SHA-256 signature, made from the key and its fields. A tier 1 data card
+is enough. A machine with a key drops
 packets that have no good signature, and packets that are more than 3600 in-game seconds old
 (about 50 real seconds), so an old packet cannot be sent again later. The key is in plain text in
 `/gen/<id>/etc/msg.lua` on each disk: a player who can open the computer can read it.

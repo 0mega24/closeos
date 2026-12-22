@@ -2,7 +2,7 @@
 -- this machine. A packet is (name, id, kind, ...[, sig]):
 --   name  the sender, from /etc/msg.lua (default: the start of the computer address)
 --   id    in-game time * 1000 + a random number; drops copies (two relays, a rack in relay mode)
---   sig   only when /etc/msg.lua has a key: data.sha256 of the key and the packet. Machines with a
+--   sig   only when /etc/msg.lua has a key: HMAC-SHA-256 of the packet with that key. Machines with a
 --         key drop every packet that has no good signature or is older than WINDOW. Needs a data card.
 -- OC limits: 8 values per packet (5 after name, id, kind; 4 when signed), 8192 bytes; values are nil,
 -- boolean, number or string. A relay block forwards one packet per 5 ticks and drops it after 5 hops.
@@ -10,6 +10,22 @@ local c = require("cfg").get("msg") or {}
 local msg = { port = c.port or 4710, name = c.name or computer.address():sub(1, 8) }
 local key = c.key
 local data = key and assert(dev("data"), "msg: a key needs a data card to sign packets")
+local inner, outer -- the two HMAC pads of the key
+if key then
+  if #key > 64 then key = data.sha256(key) end
+  key = key .. ("\0"):rep(64 - #key)
+  local function pad(x) -- key xor x, byte by byte; Lua 5.2 has no xor operator
+    return (key:gsub(".", function(ch)
+      local b, r = ch:byte(), 0
+      for i = 0, 7 do
+        local bit = 2 ^ i
+        if math.floor(b / bit) % 2 ~= math.floor(x / bit) % 2 then r = r + bit end
+      end
+      return string.char(r)
+    end))
+  end
+  inner, outer = pad(0x36), pad(0x5c)
+end
 local WINDOW = 3600 -- in-game seconds (about 50 real seconds) that a signed packet is accepted
 
 local seen = setmetatable({}, { __mode = "k" }) -- task -> ids it got already (each task gets each packet once)
@@ -22,14 +38,15 @@ end
 local function open() each("modem", function(m) m.open(msg.port) end) end
 open()
 
--- The text that a signature covers. Numbers use one format: OC delivers every number as a float.
+-- HMAC by hand: data.sha256(text, key) needs a tier 2 card, and a tier 1 card ignores the key without
+-- an error. Numbers use one format: OC delivers every number as a float.
 local function signature(t, first, last)
   local parts = {}
   for i = first, last do
     local v = t[i]
     parts[#parts + 1] = type(v) == "number" and ("%.17g"):format(v) or tostring(v)
   end
-  return data.sha256(key .. "\0" .. table.concat(parts, "\0"))
+  return data.sha256(outer .. data.sha256(inner .. table.concat(parts, "\0")))
 end
 
 local function packet(kind, ...)

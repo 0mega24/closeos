@@ -30,10 +30,23 @@ local function sleep(s) pull(s, false) end -- false matches no signal
 
 -- @if key
 local data = assert(dev("data"), "no data card")
+if #key > 64 then key = data.sha256(key) end
+key = key .. ("\0"):rep(64 - #key)
+local function pad(x) -- key xor x, for the HMAC (see lib/msg)
+  return (key:gsub(".", function(c)
+    local b, r = c:byte(), 0
+    for i = 0, 7 do
+      local v = 2 ^ i
+      if floor(b / v) % 2 ~= floor(x / v) % 2 then r = r + v end
+    end
+    return string.char(r)
+  end))
+end
+local inner, outer = pad(0x36), pad(0x5c)
 local function sign(t, a, b) -- as lib/msg: every number in one format
   local p = {}
   for i = a, b do p[#p + 1] = type(t[i]) == "number" and ("%.17g"):format(t[i]) or tostring(t[i]) end
-  return data.sha256(key .. "\0" .. concat(p, "\0"))
+  return data.sha256(outer .. data.sha256(inner .. concat(p, "\0")))
 end
 -- @end
 

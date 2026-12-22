@@ -212,16 +212,18 @@ log = boot({ a = L .. 'local msg = require("msg") local p = msg.recv() log("a go
   { { 1, "modem_message", "m1", "far", 4710, 0, "x", 5, "state", "v" } }, false, { m1 = modem })
 check("every service that waits gets the packet", log:find("a got v", 1, true) and log:find("b got v", 1, true), log)
 
--- Signed packets: a fake data card, and the same signature text as msg.lua makes.
-local fakedata = { type = "data", sha256 = function(text) return "H(" .. text .. ")" end }
+-- Signed packets: a fake data card, and the same signature as msg.lua makes.
+local crypto = dofile("tests/sha256.lua")
+local KEY = ("long key "):rep(10) -- longer than one hash block
+local fakedata = { type = "data", sha256 = crypto.sha256 }
 local function signed(...)
   local t = table.pack(...)
   local parts = {}
   for i = 1, t.n do parts[i] = type(t[i]) == "number" and ("%.17g"):format(t[i]) or tostring(t[i]) end
-  return "H(k\0" .. table.concat(parts, "\0") .. ")"
+  return crypto.hmac(KEY, table.concat(parts, "\0"))
 end
 local now = math.floor(os.time()) * 1000
-local keyed = { ["/etc/msg.lua"] = 'return { key = "k", name = "me" }' }
+local keyed = { ["/etc/msg.lua"] = 'return { key = "' .. KEY .. '", name = "me" }' }
 log = boot({ a = L .. 'local msg = require("msg") while true do local p = msg.recv() log("got", p[1], p.signed) end' }, 5, {
   { 1, "modem_message", "m1", "far", 4710, 0, "x", now + 1, "state", "plain" },
   { 2, "modem_message", "m1", "far", 4710, 0, "x", now + 2, "state", "good", signed("x", now + 2, "state", "good") },

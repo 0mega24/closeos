@@ -123,7 +123,7 @@ the microcontroller turns off.
 
 The builder gives all local variables short names, so write readable code. It leaves out what the
 machine does not use: the signature code without a msg key, and the receive code when the task
-does not call `recv`. A sensor image is about 1.2K (1.5K signed). It fails when the image
+does not call `recv`. A sensor image is about 1.2K (1.7K signed). It fails when the image
 is more than 4096 bytes.
 
 ## Update
