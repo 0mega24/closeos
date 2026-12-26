@@ -1,6 +1,7 @@
 # Networking
 
-closeos machines talk with the `msg` module. It uses every network card, wireless card and linked
+Your machines can report values, take commands and reach each other across networks. They talk with the
+`msg` module. It uses every network card, wireless card and linked
 card in the machine at the same time. Services build on it: `probe` sends values, `dash` shows
 them, `remote` accepts commands, `relay` joins networks.
 
@@ -25,7 +26,7 @@ local msg = require("msg")
 msg.send("temp", 812)                 -- to every machine that one of our cards reaches
 local p = msg.recv(5)                 -- wait up to 5 s; nil on timeout
 if p and p.kind == "temp" then
-  print(p.name, p[1], p.distance)     -- sender, first value, distance (nil on a linked card)
+  print(p.name, p[1], p.distance)     -- sender, first value, distance
   msg.reply(p, "ok")                  -- to the sender only, over the card that the packet came on
 end
 ```
@@ -69,9 +70,9 @@ network that nobody else can get to.
 | Hardware | How it works with closeos |
 |---|---|
 | Network card | Wired. Reaches all machines on the same cable network. |
-| Wireless card | Reaches machines in its range (T1 16 blocks, T2 up to 400). |
+| Wireless card | Reaches machines in its range. |
 | Linked card | Reaches its one pair, at any distance and across dimensions. It has no ports. Needs a T3 slot (or a server). Make the pair in a crafting grid. |
-| Relay block | Joins cable networks. It forwards one packet per 5 ticks, keeps 20 in its queue and drops a packet after 5 hops. With a wireless card in it, it also joins wireless. |
+| Relay block | Joins cable networks. It forwards one packet per 5 ticks and drops a packet after 5 hops. With a wireless card in it, it also joins wireless. |
 | `relay` service | A machine with two or more cards that passes packets between them. No 5-tick limit, and it joins linked cards too. Copies are dropped by id, so loops do no harm. |
 | Server rack | Each server has its cards on one of the rack sides (set in the rack GUI). Servers hear each other only when their cards are on the same side. In relay mode, the rack also passes packets to the other sides. |
 
