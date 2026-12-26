@@ -75,13 +75,12 @@ All pages: [docs.omega24.dev/closeos](https://docs.omega24.dev/closeos/)
 - [Networking](https://docs.omega24.dev/closeos/networking/): messages, signed commands, relays, racks
 - [Other mods](https://docs.omega24.dev/closeos/integrations/): AE2, GregTech, Draconic Evolution
 - [Reference](https://docs.omega24.dev/closeos/reference/): functions, services, config, commands
-- [Source layout](https://docs.omega24.dev/closeos/layout/) and
-  [benchmarks](https://docs.omega24.dev/closeos/bench/)
+- [Benchmarks](https://docs.omega24.dev/closeos/bench/): memory and speed next to OpenOS and Plan9k
 
 ## Build from source
 
 There is nothing to compile for your computer: the builder is a Lua script. `make images` builds every
-machine into `build/`.
+machine into `build/`, and `make check` runs the tests. [Source layout](docs/layout.md) says what each folder holds.
 
 ## Licence
 

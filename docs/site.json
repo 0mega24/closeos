@@ -47,11 +47,6 @@
           "title": "Reference"
         },
         {
-          "page": "layout",
-          "about": "What each folder holds",
-          "title": "Source layout"
-        },
-        {
           "page": "bench",
           "about": "Memory and speed",
           "title": "Benchmarks"
