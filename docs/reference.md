@@ -1,4 +1,6 @@
-# closeos reference
+# Reference
+
+Look up the functions, modules, services, commands and keys that closeos has.
 
 ## Kernel functions
 
@@ -27,7 +29,7 @@ These are globals in every service and module.
 | `term` | `term.draw(rows)` draws a list of text rows on the screen; only changed rows. `term.w`, `term.h`. The module is `false` without a GPU and a screen. | GPU, screen |
 | `fs` | `fs.disks()`: the disks `{proxy, address, label, total, used, readonly, boot}`. `fs.write(disk, path, data)` makes the folders. `fs.copy(a, from, b, to, keep)`. | |
 | `net` | `net.request(url, body, headers, method)` returns code, body, headers (body nil: GET). `net.connect(host, port)`, `net.read(h)`, `net.json(v)`. Waits stop after 10 s. | internet card |
-| `msg` | Messages between machines: `send`, `recv`, `reply`, `forward`, `request`, `encode`, `decode`. See `networking.md`. | network, wireless or linked card |
+| `msg` | Messages between machines: `send`, `recv`, `reply`, `forward`, `request`, `encode`, `decode`. See [Networking](networking.md). | network, wireless or linked card |
 | `admin` | `admin.commands` and `admin.run(line, out)`: the console commands. | |
 | `devices` | `devices.find(method, ...)`: proxies that have all these methods. `devices.label(p)`: the name from `/etc/devices.lua`, else type and address start. | Adapter |
 | `rs` | `rs.set(side, level)`, `rs.get(side)`, `rs.setBundled(side, color, level)`, `rs.getBundled(side, color)`. Sides: bottom, top, back, front, right, left (or 0-5). Colors: white ... black (or 0-15). | redstone card or I/O block |
@@ -35,8 +37,9 @@ These are globals in every service and module.
 
 ## Services and their config
 
-Each service reads `/etc/<service>.lua` (or `etc.<service>` in the machine file). A service ends
-without an error when its hardware or its required config is missing.
+Each service reads `/etc/<service>.lua` (or `etc.<service>` in the machine file). `reactor`,
+`status` and `console` end without an error when their hardware is missing. `alarm`, `stock`,
+`telemetry` and `update` do the same without their required config.
 
 | Service | What it does | Config (defaults) | Needs |
 |---|---|---|---|
@@ -53,7 +56,7 @@ without an error when its hardware or its required config is missing.
 | `telemetry` | POSTs state and `status` as JSON to a URL. | `url`, `every = 10`, `name` | internet card |
 | `update` | Installs new generations from a build server. | `url`, `every = 60` | internet card |
 | `install` | The installer (`machines/installer.lua`). | | GPU, screen, keyboard |
-| `sim` | Made-up values for demos without mods. | `{ key = { base, swing, period } }` | |
+| `sim` | Made-up values for demos without mods. | `{ key = { base, swing, period } }` (default: `level = { 50, 40, 30 }`) | |
 
 Other config files:
 
@@ -70,7 +73,7 @@ Other config files:
 | `ps` | services, state, restarts |
 | `why <service>` | the last error of a service |
 | `restart <service>`, `stop <service>` | start again, stop |
-| `log [n]` | the newest n log lines (10) |
+| `log [n]` | the newest n log lines (10; at most 20 are kept in memory) |
 | `status` | the published values |
 | `config <name>` | a config table |
 | `set <name> <key> <value>` | write a value to `/etc/<name>.lua` (number, true, false or text) |
@@ -91,6 +94,16 @@ Any other line runs as Lua. A line that starts with `=` shows the value.
 | `etc` | config tables: `etc.<name>` becomes `etc/<name>.lua` in the generation |
 | `payload` | installer only: the machine that the installer puts on the target disk |
 | `mode` | `"mcu"`: one task from `os/mcu/` with the microcontroller runtime, built as an EEPROM file |
+
+## Make targets
+
+| Command | What it does |
+|---|---|
+| `make check` | syntax check and host tests |
+| `make image M=<machine>` | `build/<machine>/`: the disk of `machines/<machine>.lua` |
+| `make eeprom M=<machine>` | `build/<machine>.eeprom.lua`: one file of 4096 bytes or less |
+| `make install M=<machine> DISK=<folder>` | write the disk into a folder; `/etc` and `/var` stay |
+| `make images` | build every machine |
 
 ## Builder
 

@@ -1,6 +1,6 @@
-# Other mods in 1.12.2: what closeos can talk to
+# Other mods in 1.12.2
 
-The method names come from the sources of OpenComputers `master-MC1.12`, GTCEu 2.8.7 and Draconic
+Read and control AE2, GregTech and Draconic Evolution blocks from a closeos machine. The method names come from the sources of OpenComputers `master-MC1.12`, GTCEu 2.8.7 and Draconic
 Evolution 1.12.2.
 NIDAS: https://wiki.gtnewhorizons.com/wiki/NIDAS (GTNH, 1.7.10).
 

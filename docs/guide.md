@@ -1,8 +1,7 @@
-# closeos guide
+# Guide
 
-This guide tells you how closeos works, how to make and install a machine, how to update and
-manage it, and how to write a service. For the lists of functions, services and config keys, see
-`reference.md`.
+Run your machines day to day: define them, install and update them, find faults and write your own
+services. The lists of functions, services and config keys are in the [reference](reference.md).
 
 ## How a machine boots
 
@@ -65,7 +64,7 @@ An install or an update never changes `/etc` and `/var`.
 
 ## Install
 
-Three ways. They all give the same disk.
+Use the installer floppy or a direct copy for a computer with a disk. Both give the same disk.
 
 **Installer floppy.** Use this in a normal game.
 
@@ -83,7 +82,8 @@ When the target has closeos already, the old generation becomes `/previous`.
 `make install M=<machine> DISK=<disk folder>`. The computer must be off.
 
 **EEPROM only** (microcontrollers, drones, computers without a disk). See "Microcontrollers"
-below. `make image M=<machine>` writes `build/<machine>.eeprom.lua`. Flash it to an EEPROM: in a
+below. `make eeprom M=<machine>` writes `build/<machine>.eeprom.lua`; for a machine with `mode = "mcu"`,
+`make image` does the same. With the full kernel, few machines fit in 4096 bytes. Flash it to an EEPROM: in a
 computer with OpenOS, `flash -q <file>`; in Ocelot, the EEPROM file of the item. A microcontroller
 gets a new EEPROM when you craft it together with the EEPROM.
 
@@ -112,7 +112,7 @@ return { mode = "mcu", services = { "sensor" },
 | Task | What it does |
 |---|---|
 | `sensor` | Sends component values as a `state` packet every `every` seconds. `dash` shows it. |
-| `switch` | Sets a redstone output on a packet `("rs", <name>, side, level)` from a trusted sender. |
+| `switch` | Sets a redstone output on a packet `("rs", <name>, side, level)` that is signed or came over a linked card. `insecure = true` in its config takes any packet. |
 
 The runtime gives a task these names: `cfg` (its config), `name`, `dev(type)`, `sleep(s)`,
 `pull(timeout, name)`, `send(kind, ...)`, `recv(timeout)`, and `uptime`, `floor`, `pack`,
@@ -134,7 +134,7 @@ The `update` service keeps a machine on the newest build of its machine file.
 
    ```lua
    services = { "update" },
-   etc = { update = { url = "http://192.168.1.10:8099/boiler", every = 60 } },
+   etc = { update = { url = "http://build.example.org:8099/boiler", every = 60 } },
    ```
 
 2. Serve the `build/` folder with any static web server, for example
@@ -142,6 +142,9 @@ The `update` service keeps a machine on the newest build of its machine file.
    `internet` section of the OC config blocks local addresses by default).
 3. Install the machine one time. After that, `make image M=boiler` is enough: the machine sees the
    new `/current` at its next check, downloads the generation, checks the file sizes and reboots.
+
+> [!WARNING]
+> Everyone who can reach that web server can read the builds, and so the message key in them.
 
 The new generation is on trial for 3 boots. When it runs 60 s without a kernel fault, the kernel
 removes `/trial` and the generation stays. When it fails 3 times, the loader goes back to
@@ -160,7 +163,7 @@ Add `roles/admin` to get the `console` service: a shell on the screen and keyboa
   Then `restart <service>`.
 - `ls`, `cat`, `rm` for files. `components` lists the hardware. `gen` shows the generations.
 - A line that is not a command runs as Lua. `=computer.freeMemory()` shows a value.
-- `remote <machine> <command>` runs a command on another machine. See `networking.md`.
+- `remote <machine> <command>` runs a command on another machine. See [Networking](networking.md).
 
 When something does not work:
 
@@ -206,7 +209,7 @@ Rules:
 - Publish values in `status` (a shared table). The `status` screen, `probe` and `telemetry`
   show and send them, and `alarm` can switch redstone on them.
 - Find mod blocks by their methods with `require("devices").find(...)`, not by their type name.
-  Type names change between mods and versions (see `integrations.md`).
+  Type names change between mods and versions (see [Other mods](integrations.md)).
 - Put the config in the machine file. Read it with `cfg.get`. Save state that must survive a
   reboot with `cfg.save(name, table)` and read it with `cfg.load(name)`.
 

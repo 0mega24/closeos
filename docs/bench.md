@@ -1,4 +1,6 @@
-# Benchmarks: closeos, OpenOS 1.8.9, Plan9k
+# Benchmarks
+
+See how much memory and time closeos saves next to OpenOS 1.8.9 and Plan9k.
 
 Ocelot Desktop, OC 1.8.9a, Lua 5.3. One machine for all runs: Creative case, CPU T2, Memory T2
 (1 or 2 sticks), GPU T1, HDD T2, Lua BIOS. OpenOS and Plan9k booted from their loot floppies; closeos
@@ -24,15 +26,10 @@ Numbers are from 768K (2 sticks) unless noted, so OpenOS could run the benchmark
 
 ## What it means
 
-- RAM is the large gain: about 7x less for the base system and about 7x less for each task. A
+- RAM is the large gain: about 7x less with a small program loaded and about 7x less for each task. A
   machine with one T1 stick (192K) has room for real work on closeos, and not much on OpenOS.
 - Signal and sleep costs are only 1.5-1.7x lower. Most of the time is in OC itself: each
   `computer.pullSignal` leaves the Lua machine and resumes it later (about 12 ms of wall time per
   pull in Ocelot, even with signals already in the queue). An OS cannot remove that.
 - Component calls (GPU, redstone, AE2, GT) cost the same on every OS: OC's call budget limits them.
   Fewer calls is the only way to make them faster.
-
-## Possible kernel gains (not done)
-
-- The main loop makes two new tables for each signal (the copy of the task list and the list of
-  live tasks). With few tasks, reusing them would cut some of the 292 us.

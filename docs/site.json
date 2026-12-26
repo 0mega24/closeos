@@ -1,0 +1,62 @@
+{
+  "title": "closeos",
+  "description": "An operating system for OpenComputers machines that do one job, each described by one Lua file.",
+  "headline": "One Lua file, one machine",
+  "intro": "closeos runs OpenComputers machines that do one job: a reactor controller, a power monitor, a status screen. You write one file, and get the same disk image each time.",
+  "chapters": [
+    {
+      "title": "Start here",
+      "pages": [
+        {
+          "page": "install",
+          "about": "Tools and source"
+        },
+        {
+          "page": "first-machine",
+          "about": "From a file to a boot",
+          "title": "First machine"
+        }
+      ]
+    },
+    {
+      "title": "Daily use",
+      "pages": [
+        {
+          "page": "guide",
+          "about": "Build, update, manage, extend",
+          "title": "Guide"
+        },
+        {
+          "page": "networking",
+          "about": "Signed messages, relays, racks",
+          "title": "Networking"
+        },
+        {
+          "page": "integrations",
+          "about": "AE2, GregTech, Draconic Evolution",
+          "title": "Other mods"
+        }
+      ]
+    },
+    {
+      "title": "Look it up",
+      "pages": [
+        {
+          "page": "reference",
+          "about": "Functions, services, commands",
+          "title": "Reference"
+        },
+        {
+          "page": "layout",
+          "about": "What each folder holds",
+          "title": "Source layout"
+        },
+        {
+          "page": "bench",
+          "about": "Memory and speed",
+          "title": "Benchmarks"
+        }
+      ]
+    }
+  ]
+}
